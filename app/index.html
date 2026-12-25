@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PhishLens — Private, on-device phishing & scam analyst</title>
+  <meta name="description" content="PhishLens checks suspicious links and messages with machine-learning models that run entirely in your browser. Nothing you paste ever leaves your device." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='28' cy='28' r='20' fill='%230b1220' stroke='%2334d399' stroke-width='6'/%3E%3Cpath d='M43 43l14 14' stroke='%2334d399' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='28' cy='28' r='7' fill='%23f59e0b'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#analyze" aria-label="PhishLens home">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="30" height="30"><circle cx="28" cy="28" r="20" fill="none" stroke="currentColor" stroke-width="6"/><path d="M43 43l14 14" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="28" cy="28" r="7" fill="#f59e0b"/></svg>
+      </span>
+      <span class="brand-text"><strong>PhishLens</strong><small>on-device scam analyst</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-view="analyze">Analyze</button>
+      <button class="tab" data-view="challenge">Spot the Phish</button>
+      <button class="tab" data-view="model">How the AI works</button>
+    </nav>
+    <div class="privacy-pill" title="All inference runs locally in JavaScript"><span class="dot"></span>100% on-device · no uploads</div>
+  </header>
+
+  <main>
+    <!-- ================= ANALYZE ================= -->
+    <section id="view-analyze" class="view active">
+      <div class="hero">
+        <p class="eyebrow">Private AI for the message you don't trust</p>
+        <h1>See the hook <span class="accent">before</span> you click.</h1>
+        <p class="lede">Paste a suspicious link, SMS, or email. PhishLens runs two trained machine-learning models plus a learned fusion layer right in your browser, then explains <em>why</em> something looks dangerous, piece by piece.</p>
+        <div class="hero-stats" id="hero-stats"></div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="input-title">
+          <div class="panel-head">
+            <h2 id="input-title">What should we inspect?</h2>
+            <div class="mode-switch" role="tablist" aria-label="Input mode">
+              <button class="mode active" data-mode="auto" role="tab">Auto</button>
+              <button class="mode" data-mode="url" role="tab">Link</button>
+              <button class="mode" data-mode="message" role="tab">Message</button>
+            </div>
+          </div>
+          <label class="sr-only" for="input">Link or message to analyze</label>
+          <textarea id="input" rows="6" spellcheck="false" placeholder="Paste a URL like http://paypa1-secure.tk/login  — or a whole SMS / email. PhishLens figures out which it is."></textarea>
+          <div class="input-actions">
+            <button id="analyze-btn" class="btn primary">Analyze <kbd>⌘↵</kbd></button>
+            <button id="clear-btn" class="btn ghost">Clear</button>
+            <span id="detected-mode" class="detected"></span>
+          </div>
+
+          <div class="presets">
+            <p class="presets-label">Try a real-world example <span>(one click)</span></p>
+            <div class="preset-grid" id="preset-grid"></div>
+          </div>
+
+          <details class="batch">
+            <summary>Batch scan a list of links</summary>
+            <textarea id="batch-input" rows="4" spellcheck="false" placeholder="One URL per line"></textarea>
+            <button id="batch-btn" class="btn secondary">Scan list</button>
+            <div id="batch-results"></div>
+          </details>
+        </section>
+
+        <section class="panel result-panel" aria-live="polite" id="result-panel">
+          <div id="result-empty" class="empty-state">
+            <div class="radar" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+            <h2>Ready when you are</h2>
+            <p>Pick an example on the left or paste your own. You'll get a risk score, an anatomy map of the link, the evidence behind the score, and safe next steps.</p>
+          </div>
+          <div id="result" hidden></div>
+        </section>
+      </div>
+
+      <section class="history panel" id="history-panel" hidden>
+        <div class="panel-head"><h2>Recent checks <small>(stored only in this browser)</small></h2><button id="history-clear" class="btn ghost small">Clear history</button></div>
+        <ul id="history-list" class="history-list"></ul>
+      </section>
+    </section>
+
+    <!-- ================= CHALLENGE ================= -->
+    <section id="view-challenge" class="view">
+      <div class="hero compact">
+        <p class="eyebrow">Learn by playing</p>
+        <h1>Spot the Phish</h1>
+        <p class="lede">Ten real-style links and messages. Decide before the AI does, then compare your instinct with the model's verdict and the evidence it used.</p>
+      </div>
+      <div class="panel challenge" id="challenge"></div>
+    </section>
+
+    <!-- ================= MODEL ================= -->
+    <section id="view-model" class="view">
+      <div class="hero compact">
+        <p class="eyebrow">Transparent by design</p>
+        <h1>How the AI works</h1>
+        <p class="lede">No black-box API calls. PhishLens ships three small models trained with logistic regression, and every weight that drives a verdict is inspectable below.</p>
+      </div>
+      <div class="model-grid" id="model-grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p><strong>PhishLens</strong> is a decision aid, not a guarantee. Models were trained on synthetic, template-generated examples of common phishing patterns; always confirm through an official app or website you open yourself.</p>
+    <p>Private by default: analysis happens in your browser, and nothing you paste is sent anywhere.</p>
+  </footer>
+
+  <script src="core.js"></script>
+  <script src="model.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+
